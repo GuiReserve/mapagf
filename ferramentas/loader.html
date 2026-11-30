@@ -42,32 +42,28 @@
   <form id="f-cofre" novalidate>
     <div style="display:flex;flex-direction:column;gap:14px">
       <h1 id="cofre-t">Entrar</h1>
-      <p id="cofre-msg">Use o e-mail e a senha da sua conta da equipe. Os leads ficam salvos na conta e aparecem em qualquer aparelho.</p>
-      <label class="campo" id="l-nome" hidden><span>Seu nome</span><input type="text" id="c-nome" autocomplete="name"></label>
-      <label class="campo"><span>E-mail</span><input type="email" id="c-email" autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="email" required></label>
-      <label class="campo"><span id="cofre-rot">Senha</span><span class="senha"><input type="password" id="c-senha" autocomplete="current-password" autocapitalize="none" spellcheck="false" required><button class="ver" type="button" id="c-ver" aria-pressed="false">Mostrar</button></span></label>
-      <label class="campo" id="l-codigo" hidden><span>Código de primeiro acesso</span><input type="text" id="c-codigo" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+      <p id="cofre-msg">Digite seu usuário: a parte do seu e-mail antes do @ (por exemplo, viviane.marques) ou o e-mail inteiro.</p>
+      <label class="campo"><span>Usuário</span><input type="text" id="c-email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" required></label>
       <p class="erro" id="c-erro" role="alert" hidden></p>
       <button class="entrar" type="submit" id="c-ok">Entrar</button>
-      <button class="alt" type="button" id="c-modo">Primeiro acesso da equipe</button>
       <p class="aviso" id="c-aviso" hidden></p>
     </div>
   </form>
-  <p class="rodape"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>Só quem foi convidado pela equipe entra. O app e os dados guardados no aparelho são cifrados com AES-256.</p>
+  <p class="rodape"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>Só quem está na equipe entra. O app e os dados guardados no aparelho são cifrados com AES-256.</p>
 </main>
 <script src="supabase.js"></script>
 <script>
 (() => {
 'use strict';
 const P = __PACOTE__; /* {v:2, iv, ct}: app cifrado com a chave da equipe */
-const SB_URL = '__SB_URL__', SB_KEY = '__SB_KEY__', SITE = 'https://guireserve.github.io/mapagf/';
+const SB_URL = '__SB_URL__', SB_KEY = '__SB_KEY__', PADRAO = '__PADRAO__', SITE = 'https://guireserve.github.io/mapagf/';
 const enc = new TextEncoder(), dec = new TextDecoder();
 const b64 = u8 => { let s = ''; const b = new Uint8Array(u8); for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const $ = id => document.getElementById(id);
 const SAL = 'equipe'; /* marca dos dados cifrados com a chave da equipe */
 const chaves = new Map(); /* sal -> chave; inclui a chave da senha antiga do site, para migrar dados */
-let chave = null, primeiro = false;
+let chave = null;
 const erro = t => { const er = $('c-erro'); er.textContent = t; er.hidden = !t; };
 const aviso = h => { const a = $('c-aviso'); a.innerHTML = h || ''; a.hidden = !h; };
 
@@ -144,40 +140,24 @@ function avisoRede() {
   aviso(noClaude ? `Aqui no claude.ai o app não consegue falar com o servidor da equipe. Abra pelo site: <a href="${SITE}" target="_blank" rel="noopener">${SITE.replace('https://', '')}</a>` : 'Sem conexão com o servidor. Confira a internet e tente de novo.');
 }
 
-/* modos do formulário: entrar ou primeiro acesso */
-function trocaModo(p) {
-  primeiro = p;
-  $('cofre-t').textContent = p ? 'Primeiro acesso da equipe' : 'Entrar';
-  $('cofre-msg').textContent = p ? 'Crie a primeira conta da equipe. Ela vira administradora e depois convida as outras pessoas pelo app. O código é a senha antiga do site.' : 'Use o e-mail e a senha da sua conta da equipe. Os leads ficam salvos na conta e aparecem em qualquer aparelho.';
-  $('l-nome').hidden = !p; $('l-codigo').hidden = !p;
-  $('c-senha').autocomplete = p ? 'new-password' : 'current-password';
-  $('cofre-rot').textContent = p ? 'Crie uma senha (mínimo 8 caracteres)' : 'Senha';
-  $('c-ok').textContent = p ? 'Criar conta e entrar' : 'Entrar';
-  $('c-modo').textContent = p ? 'Já tenho conta: entrar' : 'Primeiro acesso da equipe';
-  erro(''); (p ? $('c-nome') : $('c-email')).focus();
-}
-$('c-modo').addEventListener('click', () => trocaModo(!primeiro));
-$('c-ver').addEventListener('click', () => { const i = $('c-senha'), v = i.type === 'password'; i.type = v ? 'text' : 'password'; $('c-ver').textContent = v ? 'Ocultar' : 'Mostrar'; $('c-ver').setAttribute('aria-pressed', String(v)); i.focus(); });
-const MSG = { GF_CODIGO: 'Código de primeiro acesso incorreto.', GF_JA_TEM_EQUIPE: 'A equipe já tem conta. Peça para alguém da equipe convidar você pelo app (menu Equipe).', GF_EMAIL_INVALIDO: 'Confira o e-mail.', GF_SENHA_CURTA: 'A senha precisa ter pelo menos 8 caracteres.' };
 $('f-cofre').addEventListener('submit', async ev => {
   ev.preventDefault();
-  const email = $('c-email').value.trim().toLowerCase(), senha = $('c-senha').value, b = $('c-ok'), rot = b.textContent;
-  if (!email || !senha) { erro('Preencha o e-mail e a senha.'); return; }
-  b.disabled = true; b.textContent = 'Verificando…'; erro(''); aviso('');
+  const usuario = $('c-email').value.trim().toLowerCase(), b = $('c-ok');
+  if (!usuario) { erro('Digite seu usuário.'); return; }
+  b.disabled = true; b.textContent = 'Entrando…'; erro(''); aviso('');
   try {
-    if (primeiro) {
-      const { error } = await sb.rpc('primeiro_acesso', { p_email: email, p_nome: $('c-nome').value.trim(), p_senha: senha, p_codigo: $('c-codigo').value.trim() });
-      if (error) { const m = Object.keys(MSG).find(k => String(error.message).includes(k)); if (m) { erro(MSG[m]); throw null; } throw new Error('rede'); }
-    }
-    const { data, error } = await sb.auth.signInWithPassword({ email, password: senha });
-    if (error) { if (error.status === 400 || /invalid/i.test(error.message)) { await new Promise(r => setTimeout(r, 500)); erro('E-mail ou senha incorretos.'); throw null; } throw new Error('rede'); }
+    const { data: email, error: e0 } = await sb.rpc('usuario_email', { p_usuario: usuario });
+    if (e0) throw new Error('rede');
+    if (!email) { await new Promise(r => setTimeout(r, 400)); erro('Usuário não encontrado na equipe. Confira a digitação ou peça para alguém da equipe adicionar você.'); throw null; }
+    const { data, error } = await sb.auth.signInWithPassword({ email, password: PADRAO });
+    if (error) { if (error.status === 400 || /invalid/i.test(error.message)) { erro('Não foi possível entrar com esse usuário. Peça para o administrador adicionar você de novo em Equipe.'); throw null; } throw new Error('rede'); }
     let k;
     try { k = await buscaChave(); } catch (e) { if (e.message === 'sem-acesso') { await sb.auth.signOut({ scope: 'local' }); erro('Esta conta não faz mais parte da equipe.'); throw null; } throw e; }
     await lembra(k);
     await entra(k, data.session);
   } catch (e) {
     if (e && semRede(e)) avisoRede(); else if (e) erro('Não foi possível entrar. Tente de novo.');
-    b.disabled = false; b.textContent = rot;
+    b.disabled = false; b.textContent = 'Entrar';
   }
 });
 
