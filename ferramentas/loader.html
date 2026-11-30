@@ -42,8 +42,8 @@
   <form id="f-cofre" novalidate>
     <div style="display:flex;flex-direction:column;gap:14px">
       <h1 id="cofre-t">Entrar</h1>
-      <p id="cofre-msg">Digite seu usuário: a parte do seu e-mail antes do @ (por exemplo, viviane.marques) ou o e-mail inteiro.</p>
-      <label class="campo"><span>Usuário</span><input type="text" id="c-email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" required></label>
+      <p id="cofre-msg">Digite seu primeiro nome para entrar.</p>
+      <label class="campo"><span>Primeiro nome</span><input type="text" id="c-email" autocomplete="username" autocapitalize="words" autocorrect="off" spellcheck="false" placeholder="Ex.: Viviane" required></label>
       <p class="erro" id="c-erro" role="alert" hidden></p>
       <button class="entrar" type="submit" id="c-ok">Entrar</button>
       <p class="aviso" id="c-aviso" hidden></p>
@@ -143,12 +143,12 @@ function avisoRede() {
 $('f-cofre').addEventListener('submit', async ev => {
   ev.preventDefault();
   const usuario = $('c-email').value.trim().toLowerCase(), b = $('c-ok');
-  if (!usuario) { erro('Digite seu usuário.'); return; }
+  if (!usuario) { erro('Digite seu primeiro nome.'); return; }
   b.disabled = true; b.textContent = 'Entrando…'; erro(''); aviso('');
   try {
     const { data: email, error: e0 } = await sb.rpc('usuario_email', { p_usuario: usuario });
     if (e0) throw new Error('rede');
-    if (!email) { await new Promise(r => setTimeout(r, 400)); erro('Usuário não encontrado na equipe. Confira a digitação ou peça para alguém da equipe adicionar você.'); throw null; }
+    if (!email) { await new Promise(r => setTimeout(r, 400)); erro('Nome não encontrado na equipe. Confira a digitação, ou use o seu e-mail se houver duas pessoas com o mesmo nome.'); throw null; }
     const { data, error } = await sb.auth.signInWithPassword({ email, password: PADRAO });
     if (error) { if (error.status === 400 || /invalid/i.test(error.message)) { erro('Não foi possível entrar com esse usuário. Peça para o administrador adicionar você de novo em Equipe.'); throw null; } throw new Error('rede'); }
     let k;

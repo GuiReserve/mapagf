@@ -2,11 +2,11 @@
 
 App comercial para quem visita clientes do saneamento (VRP NeoFlow, Soluções Plug & Play e Hydroramal).
 
-**Acesso:** https://guireserve.github.io/mapagf/ — cada pessoa entra só com o usuário (a parte do e-mail antes do @, ou o e-mail inteiro), sem senha.
+**Acesso:** https://guireserve.github.io/mapagf/ — cada pessoa entra só com o primeiro nome (ou o e-mail, se houver dois nomes iguais), sem senha.
 
 ## Contas e dados da equipe
 - Os dados ficam no Supabase (projeto `mapa-gf`, São Paulo): leads, anotações, rastro, metas, fotos, atas e documentos. A equipe inteira vê e edita a mesma base, em tempo real, em qualquer aparelho. Cada mudança fica com o e-mail de quem fez.
-- **Só entra quem está na equipe.** Qualquer membro adiciona outra pessoa em **Equipe** (nome e e-mail); ela entra digitando o usuário. O admin pode remover alguém. Não há senha: quem souber o usuário de um membro consegue entrar.
+- **Só entra quem está na equipe.** Qualquer membro adiciona outra pessoa em **Equipe** (nome e e-mail); ela entra digitando o primeiro nome. O admin pode remover alguém. Não há senha: quem souber o primeiro nome de um membro consegue entrar.
 - Regras de acesso no banco (RLS): quem não está na tabela `membros` não lê nem grava nada. Registros não podem ser apagados pelo app, só alterados; o histórico de versões não pode ser apagado.
 - **Sem internet** o app continua funcionando com a cópia do aparelho e envia as mudanças quando a conexão volta. Se duas pessoas mexerem na mesma companhia ao mesmo tempo, as mudanças de cada uma são juntadas (rastro, fotos e campos diferentes não se perdem).
 - Os registros que estavam salvos só no navegador, de antes das contas, sobem sozinhos para a conta da equipe no primeiro login daquele navegador.
