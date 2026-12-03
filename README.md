@@ -12,7 +12,8 @@ App comercial para quem visita clientes do saneamento (VRP NeoFlow, Soluções P
 - Os registros que estavam salvos só no navegador, de antes das contas, sobem sozinhos para a conta da equipe no primeiro login daquele navegador.
 
 ## Notícias
-- Aba **Notícias**: fontes confiáveis de saneamento (Trata Brasil, Aesbe, Agência iNFRA, ANA, Ministério das Cidades, Agência Senado, ABCON SINDCON, ABES, Brasil 61, CNN Brasil), busca no Google Notícias e atalhos para notícias das companhias com lead. São só links: nada é baixado em segundo plano.
+- **Manchetes ao vivo** de saneamento: a função `noticias` (Supabase Edge Function, código em `ferramentas/supabase/noticias.ts`) lê a cada 15 minutos os RSS públicos de Trata Brasil, Aesbe, ABCON SINDCON, ABES, Agência iNFRA, Agência Brasil, Agência Senado e Brasil 61 (dos feeds gerais só entra o que é de saneamento) e guarda na tabela `noticias`. Manchete nova aparece na hora para toda a equipe (tempo real), com contador na aba.
+- Abaixo, a lista de fontes confiáveis e a busca no Google Notícias.
 
 ## Segurança
 - O app inteiro é publicado **cifrado** (AES-256-GCM) com a chave da equipe. Só membros logados conseguem ler essa chave no banco; sem login, o `index.html` é só uma tela de entrada e um bloco cifrado.
