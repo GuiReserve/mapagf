@@ -1,5 +1,7 @@
 # Mapa GF Saneamento
 
+**Desenvolvido por Guilherme Torres.**
+
 App comercial para quem visita clientes do saneamento (VRP NeoFlow, Soluções Plug & Play e Hydroramal).
 
 **Acesso:** https://guireserve.github.io/mapagf/ — cada pessoa entra só com o primeiro nome (ou o e-mail, se houver dois nomes iguais), sem senha.
