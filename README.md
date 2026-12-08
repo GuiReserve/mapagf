@@ -13,6 +13,7 @@ App comercial para quem visita clientes do saneamento (VRP NeoFlow, Soluções P
 
 ## Notícias
 - **Manchetes ao vivo** de saneamento: a função `noticias` (Supabase Edge Function, código em `ferramentas/supabase/noticias.ts`) lê a cada 15 minutos os RSS públicos de Trata Brasil, Aesbe, ABCON SINDCON, ABES, Agência iNFRA, Agência Brasil, Agência Senado e Brasil 61 (dos feeds gerais só entra o que é de saneamento) e guarda na tabela `noticias`. Manchete nova aparece na hora para toda a equipe (tempo real), com contador na aba.
+- **Adicionar notícia**: qualquer pessoa da equipe cola um link (post do LinkedIn, lnkd.in ou qualquer site) e a notícia entra nas manchetes para todos; o app lê o título, o autor e a data públicos da página. Posts do LinkedIn ficam no filtro "LinkedIn".
 - Abaixo, a lista de fontes confiáveis e a busca no Google Notícias.
 
 ## Segurança
