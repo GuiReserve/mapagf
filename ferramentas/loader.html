@@ -14,7 +14,7 @@
   @media (prefers-color-scheme: dark) { :root { --bg: #0A181E; --surface: #10232B; --ink: #E6F0F2; --muted: #98AEB6; --line: #26434E; --accent: #3FB6CB; --danger: #F0796B; } }
   .cofre, .cofre * { box-sizing: border-box; }
   .cofre [hidden] { display: none !important; }
-  body.travado { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: radial-gradient(circle at 70% 20%, color-mix(in srgb, var(--accent) 16%, var(--bg)), var(--bg) 60%); font-family: "IBM Plex Sans", system-ui, sans-serif; color: var(--ink); padding: 20px; }
+  body.travado { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: radial-gradient(circle at 70% 20%, color-mix(in srgb, var(--accent) 16%, var(--bg)), var(--bg) 60%); font-family: "IBM Plex Sans", system-ui, sans-serif; color: var(--ink); padding: calc(58px + env(safe-area-inset-top)) 20px 20px; }
   .cofre { width: min(400px, 100%); background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 28px 24px 22px; box-shadow: 0 18px 50px rgba(12, 42, 51, .14); display: flex; flex-direction: column; gap: 16px; }
   .cofre .marca { display: flex; align-items: center; gap: 10px; }
   .cofre .marca strong { font-family: "Bricolage Grotesque", sans-serif; font-size: 22px; display: block; line-height: 1.1; }
@@ -34,6 +34,14 @@
   .cofre .alt { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-align: left; }
   .cofre .aviso { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); border-radius: 12px; padding: 10px 12px; color: var(--ink); font-size: 14px; }
   .cofre .aviso a { color: var(--accent); font-weight: 600; }
+  .cofre input.cod { text-align: center; font-size: 26px; letter-spacing: .32em; padding: 10px 14px; font-variant-numeric: tabular-nums; }
+  .cofre .qr { display: grid; place-items: center; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 10px; }
+  .cofre .qr img { width: 190px; height: 190px; display: block; }
+  .cofre ol.passos { margin: 0; padding-left: 20px; color: var(--ink); font-size: 14.5px; line-height: 1.5; display: flex; flex-direction: column; gap: 4px; }
+  .cofre .segredo { display: flex; gap: 8px; align-items: center; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
+  .cofre .segredo code { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; letter-spacing: .06em; word-break: break-all; color: var(--ink); }
+  .cofre .segredo button, .cofre a.abrir { border: 1px solid var(--accent); color: var(--accent); background: transparent; border-radius: 10px; min-height: 40px; padding: 0 12px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+  .cofre .rodape svg { flex-shrink: 0; }
   .cofre .rodape { font-size: 12.5px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
 </style>
 </head>
@@ -51,7 +59,28 @@
       <p class="aviso" id="c-aviso" hidden></p>
     </div>
   </form>
-  <p class="rodape"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>Só quem está na equipe entra. O app e os dados guardados no aparelho são cifrados com AES-256.</p>
+  <form id="f-mfa" novalidate hidden>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <h1 id="m-t">Microsoft Authenticator</h1>
+      <p id="m-msg">Abra o Microsoft Authenticator e digite o código de 6 dígitos do Mapa GF.</p>
+      <div id="m-cadastro" hidden style="display:flex;flex-direction:column;gap:12px">
+        <ol class="passos">
+          <li>Instale o <strong>Microsoft Authenticator</strong> no celular (App Store ou Google Play).</li>
+          <li>No app, toque em <strong>+</strong> → <strong>Outra conta (Google, Facebook etc.)</strong>.</li>
+          <li>Leia o QR code abaixo. Se estiver no próprio celular, toque em <strong>Abrir no Authenticator</strong> ou escolha <strong>Inserir código manualmente</strong> e cole a chave.</li>
+          <li>Digite aqui o código de 6 dígitos que aparece em <strong>Mapa GF</strong>.</li>
+        </ol>
+        <div class="qr"><img id="m-qr" alt="QR code para cadastrar o Mapa GF no Microsoft Authenticator"></div>
+        <a class="abrir" id="m-abrir" href="#">Abrir no Authenticator</a>
+        <div class="segredo"><code id="m-seg"></code><button type="button" id="m-copia">Copiar chave</button></div>
+      </div>
+      <label class="campo" id="m-l-cod"><span id="m-l-txt">Código de 6 dígitos</span><input type="text" class="cod" id="m-cod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" required></label>
+      <p class="erro" id="m-erro" role="alert" hidden></p>
+      <button class="entrar" type="submit" id="m-ok">Confirmar</button>
+      <button class="alt" type="button" id="m-sair">Entrar com outro nome</button>
+    </div>
+  </form>
+  <p class="rodape"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>Só quem está na equipe entra, com o código do Microsoft Authenticator. O app e os dados guardados no aparelho são cifrados com AES-256.</p>
 </main>
 <script src="supabase.js"></script>
 <script>
@@ -136,6 +165,77 @@ async function entra(k, sessao) {
   rodaApp(pac, sessao);
 }
 
+/* ---------- segundo fator: Microsoft Authenticator (TOTP) ---------- */
+const mErro = t => { const er = $('m-erro'); er.textContent = t; er.hidden = !t; };
+let mPasso = null; /* {tipo:'codigo'|'cadastro'|'ativacao', factorId} */
+let mFim = null;
+function mostraMfa(passo) {
+  mPasso = passo; mErro('');
+  $('f-cofre').hidden = true; $('f-mfa').hidden = false;
+  const cad = passo.tipo === 'cadastro', atv = passo.tipo === 'ativacao';
+  $('m-cadastro').hidden = !cad;
+  $('m-t').textContent = atv ? 'Ativar acesso' : cad ? 'Cadastre o Microsoft Authenticator' : 'Microsoft Authenticator';
+  $('m-msg').textContent = atv ? 'Authenticator cadastrado. Agora digite o código de ativação que o administrador (Guilherme) passou para você. Ele é pedido só uma vez.'
+    : cad ? 'Primeiro acesso com o Authenticator. Faça isto uma vez só:' : 'Abra o Microsoft Authenticator e digite o código de 6 dígitos de Mapa GF.';
+  $('m-l-txt').textContent = atv ? 'Código de ativação' : 'Código de 6 dígitos';
+  const c = $('m-cod'); c.value = ''; c.inputMode = atv ? 'text' : 'numeric'; c.autocomplete = atv ? 'off' : 'one-time-code'; c.setAttribute('autocapitalize', 'characters');
+  c.pattern = atv ? '.*' : '[0-9]*';
+  if (cad) { $('m-qr').src = passo.qr; $('m-seg').textContent = passo.secret.replace(/(.{4})/g, '$1 ').trim(); $('m-abrir').href = passo.uri; }
+  $('m-ok').disabled = false; $('m-ok').textContent = atv ? 'Ativar' : 'Confirmar';
+  setTimeout(() => c.focus(), 50);
+}
+/* garante sessão aal2 (código do Authenticator) e Authenticator ativado; devolve a sessão atualizada */
+async function segundoFator() {
+  const { data: n, error: e1 } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (e1) throw new Error('rede');
+  if (n.currentLevel !== 'aal2') {
+    const { data: f, error: e2 } = await sb.auth.mfa.listFactors();
+    if (e2) throw new Error('rede');
+    const todos = (f.all || f.totp || []).filter(x => x.factor_type === 'totp');
+    const ok = todos.find(x => x.status === 'verified');
+    if (ok) await new Promise((res, rej) => { mFim = { res, rej }; mostraMfa({ tipo: 'codigo', factorId: ok.id }); });
+    else {
+      for (const x of todos) await sb.auth.mfa.unenroll({ factorId: x.id }).catch(() => {});
+      const { data: en, error: e3 } = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Mapa GF', issuer: 'Mapa GF' });
+      if (e3) throw new Error(/fetch|network/i.test(e3.message) ? 'rede' : 'mfa-cadastro');
+      await new Promise((res, rej) => { mFim = { res, rej }; mostraMfa({ tipo: 'cadastro', factorId: en.id, qr: en.totp.qr_code, secret: en.totp.secret, uri: en.totp.uri }); });
+    }
+  }
+  const { data: st, error: e4 } = await sb.rpc('meu_status');
+  if (e4) throw new Error('rede');
+  if (!st || !st.membro) throw new Error('sem-acesso');
+  if (!st.ativo) await new Promise((res, rej) => { mFim = { res, rej }; mostraMfa({ tipo: 'ativacao' }); });
+  return (await sb.auth.getSession()).data.session;
+}
+$('f-mfa').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  if (!mPasso || !mFim) return;
+  const v = $('m-cod').value.replace(/\s+/g, ''), b = $('m-ok');
+  if (mPasso.tipo !== 'ativacao' && !/^\d{6}$/.test(v)) { mErro('Digite os 6 números que aparecem no Authenticator.'); return; }
+  if (mPasso.tipo === 'ativacao' && v.length < 4) { mErro('Digite o código de ativação.'); return; }
+  b.disabled = true; b.textContent = 'Conferindo…'; mErro('');
+  try {
+    if (mPasso.tipo === 'ativacao') {
+      const { error } = await sb.rpc('ativar_authenticator', { p_codigo: v });
+      if (error) {
+        const m = String(error.message);
+        if (m.includes('GF_CODIGO')) throw new Error('Código de ativação incorreto. Confira com o administrador.');
+        if (m.includes('GF_BLOQUEADO')) throw new Error('Muitas tentativas erradas. Peça ao administrador para redefinir o seu Authenticator.');
+        if (m.includes('GF_PRECISA')) throw new Error('Confirme primeiro o código do Authenticator. Recarregue a página.');
+        throw new Error('Sem conexão com o servidor. Tente de novo.');
+      }
+    } else {
+      const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: mPasso.factorId, code: v });
+      if (error) throw new Error(/fetch|network/i.test(error.message) ? 'Sem conexão com o servidor. Tente de novo.' : 'Código incorreto ou expirado. Espere o próximo código no Authenticator e digite de novo. Confira também se a hora do celular está automática.');
+    }
+    const f = mFim; mFim = null; b.textContent = 'Entrando…'; f.res();
+  } catch (e) { mErro(e.message); b.disabled = false; b.textContent = mPasso.tipo === 'ativacao' ? 'Ativar' : 'Confirmar'; $('m-cod').select(); }
+});
+$('m-cod').addEventListener('input', ev => { if (mPasso && mPasso.tipo !== 'ativacao') { const d = ev.target.value.replace(/\D/g, '').slice(0, 6); if (d !== ev.target.value) ev.target.value = d; if (d.length === 6) $('f-mfa').requestSubmit(); } });
+$('m-copia').addEventListener('click', async () => { const t = (mPasso && mPasso.secret) || ''; try { await navigator.clipboard.writeText(t); $('m-copia').textContent = 'Copiada'; } catch (e) { const r = document.createRange(); r.selectNodeContents($('m-seg')); getSelection().removeAllRanges(); getSelection().addRange(r); } setTimeout(() => { $('m-copia').textContent = 'Copiar chave'; }, 2000); });
+$('m-sair').addEventListener('click', async () => { try { await sb.auth.signOut({ scope: 'local' }); } catch (e) { /* sem rede */ } await esquece(); location.reload(); });
+function voltaLogin() { $('f-mfa').hidden = true; $('f-cofre').hidden = false; mPasso = null; mFim = null; }
+
 const semRede = e => e && (e.message === 'rede' || e.name === 'TypeError' || /fetch|network|Failed/i.test(String(e.message || e)));
 function avisoRede() {
   const noClaude = /claude|anthropic/i.test(location.hostname) || !!window.claude;
@@ -153,12 +253,12 @@ $('f-cofre').addEventListener('submit', async ev => {
     if (!email) { await new Promise(r => setTimeout(r, 400)); erro('Nome não encontrado na equipe. Confira a digitação, ou use o seu e-mail se houver duas pessoas com o mesmo nome.'); throw null; }
     const { data, error } = await sb.auth.signInWithPassword({ email, password: PADRAO });
     if (error) { if (error.status === 400 || /invalid/i.test(error.message)) { erro('Não foi possível entrar com esse usuário. Peça para o administrador adicionar você de novo em Equipe.'); throw null; } throw new Error('rede'); }
-    let k;
-    try { k = await buscaChave(); } catch (e) { if (e.message === 'sem-acesso') { await sb.auth.signOut({ scope: 'local' }); erro('Esta conta não faz mais parte da equipe.'); throw null; } throw e; }
+    let k, sessao;
+    try { sessao = await segundoFator(); k = await buscaChave(); } catch (e) { voltaLogin(); if (e.message === 'sem-acesso') { await sb.auth.signOut({ scope: 'local' }); erro('Esta conta não faz mais parte da equipe.'); throw null; } throw e; }
     await lembra(k);
-    await entra(k, data.session);
+    await entra(k, sessao || data.session);
   } catch (e) {
-    if (e && semRede(e)) avisoRede(); else if (e) erro('Não foi possível entrar. Tente de novo.');
+    if (e && semRede(e)) avisoRede(); else if (e && e.message === 'mfa-cadastro') erro('Não foi possível cadastrar o Authenticator agora. Tente de novo.'); else if (e) erro('Não foi possível entrar. Tente de novo.');
     b.disabled = false; b.textContent = 'Entrar';
   }
 });
@@ -169,11 +269,22 @@ $('f-cofre').addEventListener('submit', async ev => {
   if (sessao) {
     let k = await lembrada();
     try {
+      let aal = null; try { aal = (await sb.auth.mfa.getAuthenticatorAssuranceLevel()).data; } catch (e) { aal = null; }
+      if (k && aal && aal.currentLevel === 'aal2') {
+        /* online: confere se o acesso continua ativo (o administrador pode ter redefinido); sem rede, abre com a chave lembrada */
+        let st = null;
+        try { const r = await Promise.race([sb.rpc('meu_status'), new Promise(ok => setTimeout(() => ok(null), 5000))]); st = r && !r.error ? r.data : null; } catch (e) { st = null; }
+        if (st && !st.membro) throw new Error('sem-acesso');
+        if (!st || st.ativo) { await entra(k, sessao); return; }
+      }
+      sessao = await segundoFator();
       if (!k) { k = await buscaChave(); await lembra(k); }
       await entra(k, sessao); return;
     } catch (e) {
+      voltaLogin();
       if (e && e.message === 'sem-acesso') { await esquece(); await sb.auth.signOut({ scope: 'local' }); erro('Esta conta não faz mais parte da equipe.'); }
       else if (semRede(e)) avisoRede();
+      else erro('Não foi possível entrar. Tente de novo.');
     }
   }
   $('c-email').focus();
