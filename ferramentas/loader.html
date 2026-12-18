@@ -41,6 +41,21 @@
   .cofre .segredo { display: flex; gap: 8px; align-items: center; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
   .cofre .segredo code { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; letter-spacing: .06em; word-break: break-all; color: var(--ink); }
   .cofre .segredo button, .cofre a.abrir { border: 1px solid var(--accent); color: var(--accent); background: transparent; border-radius: 10px; min-height: 40px; padding: 0 12px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+  .cofre ol.etapas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; counter-reset: et; }
+  .cofre ol.etapas li { counter-increment: et; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 11.5px; line-height: 1.2; text-align: center; color: var(--muted); position: relative; }
+  .cofre ol.etapas li::before { content: counter(et); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13.5px; background: var(--bg); border: 1.5px solid var(--line); color: var(--muted); }
+  .cofre ol.etapas li.feito::before { content: "✓"; background: color-mix(in srgb, var(--accent) 16%, var(--surface)); border-color: var(--accent); color: var(--accent); }
+  .cofre ol.etapas li.atual { color: var(--ink); font-weight: 600; }
+  .cofre ol.etapas li.atual::before { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .cofre details.guia { border: 1px solid var(--line); border-radius: 14px; background: var(--bg); }
+  .cofre details.guia summary { cursor: pointer; padding: 12px 14px; font-weight: 600; font-size: 14.5px; color: var(--accent); list-style: none; display: flex; justify-content: space-between; align-items: center; }
+  .cofre details.guia summary::-webkit-details-marker { display: none; }
+  .cofre details.guia summary::after { content: "+"; font-size: 20px; line-height: 1; }
+  .cofre details.guia[open] summary::after { content: "–"; }
+  .cofre details.guia .gcorpo { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 12px; }
+  .cofre details.guia h3 { margin: 0; font-size: 14px; color: var(--ink); }
+  .cofre details.guia ol { margin: 4px 0 0; padding-left: 20px; font-size: 14px; line-height: 1.5; color: var(--ink); display: flex; flex-direction: column; gap: 3px; }
+  .cofre details.guia p { font-size: 13.5px; }
   .cofre .rodape svg { flex-shrink: 0; }
   .cofre .rodape { font-size: 12.5px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
 </style>
@@ -49,6 +64,9 @@
 <p class="credito-topo" style="position:fixed;top:0;left:0;right:0;margin:0;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;text-align:center;font:700 12px/1.2 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:#0F2E38;z-index:5">Desenvolvido por Guilherme Torres</p>
 <main class="cofre" id="cofre" aria-labelledby="cofre-t">
   <div class="marca"><svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><path d="M16 3c5 6.2 9 10.6 9 15.6A9 9 0 0 1 7 18.6C7 13.6 11 9.2 16 3z" fill="#0B7A8F"/></svg><span><strong>Mapa GF</strong><small>Saneamento</small></span></div>
+  <ol class="etapas" id="etapas" aria-label="Etapas para entrar">
+    <li data-e="1">Seu nome</li><li data-e="2">Cadastrar Authenticator<br><small>1ª vez</small></li><li data-e="3">Código de 6 dígitos</li><li data-e="4">Código de ativação<br><small>1ª vez</small></li>
+  </ol>
   <form id="f-cofre" novalidate>
     <div style="display:flex;flex-direction:column;gap:14px">
       <h1 id="cofre-t">Entrar</h1>
@@ -80,6 +98,28 @@
       <button class="alt" type="button" id="m-sair">Entrar com outro nome</button>
     </div>
   </form>
+  <details class="guia" id="guia">
+    <summary>Passo a passo para entrar</summary>
+    <div class="gcorpo">
+      <div><h3>Primeiro acesso (uma vez só)</h3><ol>
+        <li>Instale o <strong>Microsoft Authenticator</strong> no celular (App Store ou Google Play).</li>
+        <li>Aqui no site, digite o seu <strong>primeiro nome</strong> e toque em <strong>Entrar</strong>.</li>
+        <li>Vai aparecer um <strong>QR code</strong>. No Authenticator, toque em <strong>+</strong> → <strong>Outra conta (Google, Facebook etc.)</strong> e aponte a câmera para o QR.</li>
+        <li>Está no mesmo celular? Toque em <strong>Abrir no Authenticator</strong>, ou toque em <strong>Copiar chave</strong> e, no Authenticator, escolha <strong>Inserir código manualmente</strong> (nome da conta: Mapa GF).</li>
+        <li>O Authenticator passa a mostrar <strong>Mapa GF</strong> com um código de 6 números que muda a cada 30 segundos. Digite esse código aqui.</li>
+        <li>Digite o <strong>código de ativação</strong> que o Guilherme mandou para você. Pronto, o app abre.</li>
+      </ol></div>
+      <div><h3>Nos próximos acessos</h3><ol>
+        <li>Digite o seu primeiro nome e toque em <strong>Entrar</strong>.</li>
+        <li>Abra o Authenticator e digite o código de 6 números de <strong>Mapa GF</strong>.</li>
+      </ol><p>No mesmo aparelho, o app continua aberto até você sair.</p></div>
+      <div><h3>Deu problema?</h3><ol>
+        <li><strong>Código incorreto:</strong> espere o próximo código aparecer e digite de novo. Deixe a data e hora do celular no automático.</li>
+        <li><strong>Trocou ou perdeu o celular:</strong> peça ao Guilherme para redefinir o seu Authenticator em Equipe. Ele passa um novo código de ativação e você faz o primeiro acesso de novo.</li>
+        <li><strong>Nome não encontrado:</strong> confira a digitação ou entre com o seu e-mail.</li>
+      </ol></div>
+    </div>
+  </details>
   <p class="rodape"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>Só quem está na equipe entra, com o código do Microsoft Authenticator. O app e os dados guardados no aparelho são cifrados com AES-256.</p>
 </main>
 <script src="supabase.js"></script>
@@ -161,6 +201,7 @@ function rodaApp(pac, sessao) {
 async function entra(k, sessao) {
   const pac = await abrePacote(k);
   chave = k; uidAtual = sessao.user.id;
+  try { localStorage.setItem('gf-guia-visto', '1'); } catch (e) { /* idem */ }
   COFRE.dados = await dadosLocais();
   rodaApp(pac, sessao);
 }
@@ -169,11 +210,15 @@ async function entra(k, sessao) {
 const mErro = t => { const er = $('m-erro'); er.textContent = t; er.hidden = !t; };
 let mPasso = null; /* {tipo:'codigo'|'cadastro'|'ativacao', factorId} */
 let mFim = null;
+function etapa(n, pulaCadastro) {
+  document.querySelectorAll('#etapas li').forEach(li => { const e = +li.dataset.e; li.classList.toggle('atual', e === n); li.classList.toggle('feito', e < n && !(pulaCadastro && e === 2)); li.toggleAttribute('aria-current', e === n); });
+}
 function mostraMfa(passo) {
   mPasso = passo; mErro('');
+  etapa(passo.tipo === 'ativacao' ? 4 : passo.tipo === 'cadastro' ? 2 : 3, passo.tipo === 'codigo');
   $('f-cofre').hidden = true; $('f-mfa').hidden = false;
   const cad = passo.tipo === 'cadastro', atv = passo.tipo === 'ativacao';
-  $('m-cadastro').hidden = !cad;
+  $('m-cadastro').hidden = !cad; if (cad) $('guia').open = false;
   $('m-t').textContent = atv ? 'Ativar acesso' : cad ? 'Cadastre o Microsoft Authenticator' : 'Microsoft Authenticator';
   $('m-msg').textContent = atv ? 'Authenticator cadastrado. Agora digite o código de ativação que o administrador (Guilherme) passou para você. Ele é pedido só uma vez.'
     : cad ? 'Primeiro acesso com o Authenticator. Faça isto uma vez só:' : 'Abra o Microsoft Authenticator e digite o código de 6 dígitos de Mapa GF.';
@@ -234,8 +279,10 @@ $('f-mfa').addEventListener('submit', async ev => {
 $('m-cod').addEventListener('input', ev => { if (mPasso && mPasso.tipo !== 'ativacao') { const d = ev.target.value.replace(/\D/g, '').slice(0, 6); if (d !== ev.target.value) ev.target.value = d; if (d.length === 6) $('f-mfa').requestSubmit(); } });
 $('m-copia').addEventListener('click', async () => { const t = (mPasso && mPasso.secret) || ''; try { await navigator.clipboard.writeText(t); $('m-copia').textContent = 'Copiada'; } catch (e) { const r = document.createRange(); r.selectNodeContents($('m-seg')); getSelection().removeAllRanges(); getSelection().addRange(r); } setTimeout(() => { $('m-copia').textContent = 'Copiar chave'; }, 2000); });
 $('m-sair').addEventListener('click', async () => { try { await sb.auth.signOut({ scope: 'local' }); } catch (e) { /* sem rede */ } await esquece(); location.reload(); });
-function voltaLogin() { $('f-mfa').hidden = true; $('f-cofre').hidden = false; mPasso = null; mFim = null; }
+function voltaLogin() { etapa(1); $('f-mfa').hidden = true; $('f-cofre').hidden = false; mPasso = null; mFim = null; }
 
+etapa(1);
+try { if (!localStorage.getItem('gf-guia-visto')) $('guia').open = true; } catch (e) { /* sem armazenamento */ }
 const semRede = e => e && (e.message === 'rede' || e.name === 'TypeError' || /fetch|network|Failed/i.test(String(e.message || e)));
 function avisoRede() {
   const noClaude = /claude|anthropic/i.test(location.hostname) || !!window.claude;
